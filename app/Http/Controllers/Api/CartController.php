@@ -9,26 +9,13 @@ use App\Http\Resources\CartResource;
 use App\Services\CartService;
 use Illuminate\Http\JsonResponse;
 
-/**
- * CartController handles cart operations.
- * 
- * Why use CartService?
- * - Cart operations have business logic (stock validation, price capture)
- * - Multiple models involved (Cart, CartItem, Product)
- * - Logic is reusable and testable separately
- * - Keeps controller thin and focused on HTTP
- */
+
 class CartController extends Controller
 {
     public function __construct(
         private CartService $cartService
     ) {}
 
-    /**
-     * Get user's cart.
-     *
-     * @return CartResource
-     */
     public function index(): CartResource
     {
         $cart = $this->cartService->getCart(auth()->user());
@@ -36,12 +23,6 @@ class CartController extends Controller
         return new CartResource($cart);
     }
 
-    /**
-     * Add product to cart.
-     *
-     * @param AddToCartRequest $request
-     * @return JsonResponse
-     */
     public function store(AddToCartRequest $request): JsonResponse
     {
         try {
@@ -62,13 +43,6 @@ class CartController extends Controller
         }
     }
 
-    /**
-     * Update cart item quantity.
-     *
-     * @param UpdateCartItemRequest $request
-     * @param int $cartItemId
-     * @return JsonResponse
-     */
     public function update(UpdateCartItemRequest $request, int $cartItemId): JsonResponse
     {
         try {
@@ -89,12 +63,6 @@ class CartController extends Controller
         }
     }
 
-    /**
-     * Remove item from cart.
-     *
-     * @param int $cartItemId
-     * @return JsonResponse
-     */
     public function destroy(int $cartItemId): JsonResponse
     {
         try {
@@ -114,11 +82,6 @@ class CartController extends Controller
         }
     }
 
-    /**
-     * Clear all items from cart.
-     *
-     * @return JsonResponse
-     */
     public function clear(): JsonResponse
     {
         $this->cartService->clearCart(auth()->user());

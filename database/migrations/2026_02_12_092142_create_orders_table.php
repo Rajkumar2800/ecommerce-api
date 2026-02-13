@@ -17,10 +17,20 @@ return new class extends Migration
             $table->decimal('total_amount', 10, 2);
             $table->enum('status', ['pending', 'processing', 'completed', 'cancelled'])
                   ->default('pending');
+            
+            $table->string('payment_method')->default('bank_transfer');
+            $table->string('bank_name')->nullable();
+            $table->string('account_holder_name')->nullable();
+            $table->string('account_number')->nullable();
+            $table->string('ifsc_code')->nullable();
+            $table->string('transaction_reference')->nullable();
+            $table->timestamp('payment_date')->nullable();
+            
             $table->timestamps();
 
             $table->index('user_id');
             $table->index('status');
+            $table->index('payment_method');
         });
     }
 

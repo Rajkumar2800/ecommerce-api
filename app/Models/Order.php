@@ -11,41 +11,29 @@ class Order extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
         'user_id',
         'total_amount',
         'status',
+        'payment_method',
+        'bank_name',
+        'account_holder_name',
+        'account_number',
+        'ifsc_code',
+        'transaction_reference',
+        'payment_date',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
     protected $casts = [
         'total_amount' => 'decimal:2',
+        'payment_date' => 'datetime',
     ];
 
-    /**
-     * Get the user that owns the order.
-     *
-     * @return BelongsTo
-     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Get all items in the order.
-     *
-     * @return HasMany
-     */
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);

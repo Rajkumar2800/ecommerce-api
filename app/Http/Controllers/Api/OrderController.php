@@ -9,26 +9,13 @@ use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/**
- * OrderController handles order operations.
- * 
- * Why use OrderService?
- * - Order placement is a complex multi-step transaction
- * - Requires coordination between Order, OrderItem, Product, Cart
- * - Critical business logic: stock management, atomicity
- * - Database transactions ensure data integrity
- */
+
 class OrderController extends Controller
 {
     public function __construct(
         private OrderService $orderService
     ) {}
 
-    /**
-     * Get user's order history.
-     *
-     * @return AnonymousResourceCollection
-     */
     public function index(): AnonymousResourceCollection
     {
         $orders = $this->orderService->getUserOrders(auth()->user());
@@ -36,12 +23,6 @@ class OrderController extends Controller
         return OrderResource::collection($orders);
     }
 
-    /**
-     * Get a specific order.
-     *
-     * @param int $orderId
-     * @return OrderResource
-     */
     public function show(int $orderId): OrderResource
     {
         try {
@@ -53,21 +34,19 @@ class OrderController extends Controller
         }
     }
 
-    /**
-     * Place a new order from cart.
-     * 
-     * This demonstrates proper transaction handling:
-     * - All operations succeed or all fail (atomicity)
-     * - Stock is locked during order placement (prevents race conditions)
-     * - Cart is cleared only after successful order
-     *
-     * @param PlaceOrderRequest $request
-     * @return JsonResponse
-     */
     public function store(PlaceOrderRequest $request): JsonResponse
     {
         try {
-            $order = $this->orderService->placeOrder(auth()->user());
+            $paymentData = $request->only([
+                'payment_method',
+                'bank_name',
+                'account_holder_name',
+                'account_number',
+                'ifsc_code',
+                'transaction_reference',
+            ]);
+
+            $order = $this->orderService->placeOrder(auth()->user(), $paymentData);
 
             return response()->json([
                 'message' => 'Order placed successfully',
